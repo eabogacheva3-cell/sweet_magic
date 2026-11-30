@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сладкое волшебство | Блог о выпечке</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Сладкое волшебство</h1>
+        <nav>
+            <ul>
+                <li><a href="#home">Главная</a></li>
+                <li><a href="#articles">Публикации</a></li>
+                <li><a href="#about">Обо мне</a></li>
+                <li><button class="theme-btn" id="themeBtn">Темная тема</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="articles">
+            <h2>Публикации</h2>
+
+            <!-- Форма добавления новой статьи -->
+            <form id="addArticleForm" class="article-form">
+                <h3>Добавить новую публикацию</h3>
+                <div class="form-group">
+                    <label for="postTitle">Название публикации:</label>
+                    <input type="text" id="postTitle" required
+                           placeholder="Например: Шоколадный фонтан">
+                </div>
+                <div class="form-group">
+                    <label for="postText">Текст публикации:</label>
+                    <textarea id="postText" rows="4" required
+                              placeholder="Опишите рецепт..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="postTags">Теги (через #):</label>
+                    <input type="text" id="postTags"
+                           placeholder="Например: #шоколад #десерт">
+                </div>
+                <button type="submit" class="submit-btn">Опубликовать статью</button>
+            </form>
+
+            <!-- Поле поиска -->
+            <div class="search-container">
+                <input type="text" id="searchInput"
+                       placeholder="Введите название статьи для поиска">
+            </div>
+
+            <!-- Сюда JS вставляет статьи -->
+            <div id="postsContainer"></div>
+        </section>
+
+        <!-- Боковая панель с вашим текстом -->
+        <aside id="about">
+            <h3>Об авторе</h3>
+            <p>Здравствуйте, дорогие подписчики! Меня зовут Екатерина и я студентка 4 курса МПГУ! Но в свое свободное время я люблю заниматься своим любимым хобби: печь! На моей страничке вы найдете много увлекательных, простых и быстрых рецептов по выпечке. Готовы погрузиться в мир сладкого волшебства? Тогда поехали!</p>
+            
+            <h3>Подписка</h3>
+            <p>Чтобы быть в курсе всех событий в мире выпечки, подписывайтесь на меня в <a href="https://rutube.ru/channel/27140444/" target="_blank">Rutube</a> и в Max (@public216489263). Ведь там происходит много интересного!</p>
+        </aside>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Сладкое волшебство. Все права защищены.</p>
+        <p><a href="#privacy">Политика конфиденциальности</a></p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

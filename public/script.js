@@ -1,136 +1,190 @@
-<script src="script.js"></script>
-
-// Имитация базы данных статей
-const initialArticles = [
- {
- id: 1,
- title: "Магия Горного Алтая",
- date: "15 сентября 2026",
- isoDate: "2026-09-15",
- text: "В этой статье я расскажу о нашем недельном походе к подножию Белухи. Мы прошли более 50 км по красивейшит местам...",
- tags: "#алтай #поход #путешествия"
- },
- {
- id: 2,
- title: "Выходные в Калининграде",
- date: "10 сентября 2026",
- isoDate: "2026-09-10",
- text: "Калининград встретил нас европейской архитектурой и запахом моря. Балтийская коса — бязательное место к посещению...",
- tags: "#калининград #балтика"
- },
- {
- id: 3,
- title: "Осенний Дагестан и каньоны",
- date: "05 сентября 2026",
- isoDate: "2026-09-05",
- text: "Сулакский каньон поражает своими масштабами. Бирюзовая вода реки Сулак и огромные скалы оставляют неизгладимое впечатление...",
- tags: "#дагестан #каньон #кавказ"
- }
-];
-// 1. Находим нашу кнопку по её ID
+// ============================================================
+// 1. ПЕРЕКЛЮЧАТЕЛЬ ТЕМ
+// ============================================================
 const themeButton = document.getElementById('themeBtn');
-// 2. Вешаем слушатель события клик
-themeButton.addEventListener('click', function() {
- // 3. Переключаем класс dark-theme на самом верхнем уровне - у тега body
- document.body.classList.toggle('dark-theme');
-
- // 4. Логическое задание: Меняем текст на кнопке в зависимости от темы
- if (document.body.classList.contains('dark-theme')) {
- themeButton.textContent = '☀ Светлая тема';
- } else {
- themeButton.textContent = '🌙 Темная тема';
- }
+themeButton.addEventListener('click', function () {
+    document.body.classList.toggle('dark-theme');
+    if (document.body.classList.contains('dark-theme')) {
+        themeButton.textContent = '☀ Светлая тема';
+    } else {
+        themeButton.textContent = '🌙 Темная тема';
+    }
 });
 
-// Находим ВСЕ кнопки лайков на странице
-const likeButtons = document.querySelectorAll('.likebtn');
-likeButtons.forEach(function(button) {
- button.addEventListener('click', function() {
- // Находим спан со счетчиком именно внутри этой нажатой кнопки
- const countSpan = button.querySelector('.likecount');
- // Превращаем текст в число и увеличиваем на 1
- let currentLikes =
-parseInt(countSpan.textContent);
- currentLikes++;
- // Записываем новое значение обратно
- countSpan.textContent = currentLikes;
+// ============================================================
+// 2. ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
+// ============================================================
+let allArticles = [];
+const postsContainer = document.getElementById('postsContainer');
+const searchInput = document.getElementById('searchInput');
+const addForm = document.getElementById('addArticleForm');
+const postTitleInput = document.getElementById('postTitle');
+const postTextInput = document.getElementById('postText');
+const postTagsInput = document.getElementById('postTags');
 
- // Визуальный эффект: подсветим кнопку при клике
- button.style.backgroundColor = '#e74c3c';
- button.style.color = 'white';
- });
-});
-
-const readMoreButtons = document.querySelectorAll('.readmore-btn');
-readMoreButtons.forEach(function(btn) {
- btn.addEventListener('click', function() {
- // Находим текст, который идет ровно перед этой
-кнопкой
- const textBlock = btn.previousElementSibling;
-
- textBlock.classList.toggle('short');
-
- if (textBlock.classList.contains('short')) {
- btn.textContent = 'Читать далее';
- } else {
- btn.textContent = 'Свернуть';
- }
- });
-});
-
-const postsContainer =
-document.getElementById('postsContainer');
+// ============================================================
+// 3. ФУНКЦИЯ ОТРИСОВКИ СТАТЕЙ
+// ============================================================
 function renderArticles(articlesArray) {
- // Очищаем контейнер перед каждым рендером, чтобы статьи не дублировались
- postsContainer.innerHTML = '';
- // Если ничего не найдено, выводим сообщение
- if (articlesArray.length === 0) {
- postsContainer.innerHTML = '<p class="noresults">Ничего не найдено 😢 </p>';
- return;
- }
- // Проходим циклом по каждому объекту в массиве
- articlesArray.forEach(article => {
- // Создаем HTML-шаблон для карточки статьи
- const articleHtml = `
- <article>
- <header>
- <h3>${article.title}</h3>
- <p>Опубликовано: <time datetime="$
-{article.isoDate}">${article.date}</time></p>
- </header>
- <p>${article.text}</p>
- <footer>
- <p>Теги: ${article.tags}</p>
- </footer>
- </article>
- `;
-
- // Вставляем сгенерированный HTML внутрь
-контейнера
- postsContainer.insertAdjacentHTML('beforeend',
-articleHtml);
- });
+    postsContainer.innerHTML = '';
+    if (!articlesArray || articlesArray.length === 0) {
+        postsContainer.innerHTML = '<p>Статьи не найдены.</p>';
+        return;
+    }
+    articlesArray.forEach(article => {
+        const imageHtml = article.image ? `<img src="${article.image}" alt="${article.title}" class="article-image">` : '';
+        
+        const articleHtml = `
+            <article>
+                ${imageHtml}
+                <header>
+                    <h3>${article.title}</h3>
+                    <p>Опубликовано: <time datetime="${article.isoDate}">${article.date}</time></p>
+                </header>
+                <p class="article-text short">${article.text.replace(/\n/g, '<br>')}</p>
+                <button class="readmore-btn">Читать далее</button>
+                <footer>
+                    <p>Теги: ${article.tags}</p>
+                    <button class="like-btn" data-id="${article.id}">
+                        ❤ Лайк (<span class="like-count">${article.likes || 0}</span>)
+                    </button>
+                </footer>
+            </article>
+        `;
+        postsContainer.insertAdjacentHTML('beforeend', articleHtml);
+    });
+    attachLikeHandlers();
+    attachReadMoreHandlers();
 }
-// Запускаем первичный рендер при загрузке страницы
-renderArticles(initialArticles);
 
-const searchInput =
-document.getElementById('searchInput');
-// Слушаем событие ввода текста в поле поиска
-searchInput.addEventListener('input', function(event) {
- const searchText =
-event.target.value.toLowerCase().trim();
- const filteredArticles =
-initialArticles.filter(article => {
- const inTitle =
-article.title.toLowerCase().includes(searchText);
- const inText =
-article.text.toLowerCase().includes(searchText);
- const inTags =
-article.tags.toLowerCase().includes(searchText);
+// ============================================================
+// 4. ЛАЙКИ (Переключение вкл/выкл)
+// ============================================================
+function attachLikeHandlers() {
+    const likeButtons = document.querySelectorAll('.like-btn');
+    
+    likeButtons.forEach(function (button) {
+        button.addEventListener('click', async function () {
+            const countSpan = button.querySelector('.like-count');
+            const postId = button.getAttribute('data-id');
+            let currentLikes = parseInt(countSpan.textContent) || 0;
+            
+            // Проверяем, нажат ли лайк (по цвету)
+            const isLiked = button.style.backgroundColor === 'rgb(231, 76, 60)' || button.style.backgroundColor === '#e74c3c';
 
- // Если текст найден хотя бы в одном из мест — статья проходит фильтр
- return inTitle || inText || inTags;
- });
- renderArticles(filteredArticles);
+            if (isLiked) {
+                currentLikes--;
+                button.style.backgroundColor = ''; // Убираем красный
+                button.style.color = ''; 
+            } else {
+                currentLikes++;
+                button.style.backgroundColor = '#e74c3c'; // Красим в красный
+                button.style.color = 'white'; 
+            }
+            
+            countSpan.textContent = currentLikes;
+
+            // Отправляем на сервер
+            try {
+                const action = isLiked ? 'unlike' : 'like';
+                await fetch(`/api/posts/${postId}/${action}`, { method: 'PATCH' });
+            } catch (error) {
+                console.error('Не удалось сохранить лайк на сервере', error);
+            }
+        });
+    });
+}
+
+// ============================================================
+// 5. "ЧИТАТЬ ДАЛЕЕ" / "СВЕРНУТЬ"
+// ============================================================
+function attachReadMoreHandlers() {
+    const readMoreButtons = document.querySelectorAll('.readmore-btn');
+    readMoreButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const textBlock = btn.previousElementSibling;
+            textBlock.classList.toggle('short');
+            if (textBlock.classList.contains('short')) {
+                btn.textContent = 'Читать далее';
+            } else {
+                btn.textContent = 'Свернуть';
+            }
+        });
+    });
+}
+
+// ============================================================
+// 6. ЗАГРУЗКА СТАТЕЙ
+// ============================================================
+async function loadArticlesFromServer() {
+    try {
+        const response = await fetch('/api/posts');
+        allArticles = await response.json();
+        renderArticles(allArticles);
+    } catch (error) {
+        console.error('Не удалось загрузить статьи с сервера:', error);
+        postsContainer.innerHTML = '<p>Ошибка соединения с сервером. Попробуйте позже.</p>';
+    }
+}
+loadArticlesFromServer();
+
+// ============================================================
+// 7. ЖИВОЙ ПОИСК
+// ============================================================
+searchInput.addEventListener('input', function (event) {
+    const searchText = event.target.value.toLowerCase().trim();
+    const filteredArticles = allArticles.filter(article => {
+        const inTitle = article.title.toLowerCase().includes(searchText);
+        const inText = article.text.toLowerCase().includes(searchText);
+        const inTags = article.tags.toLowerCase().includes(searchText);
+        return inTitle || inText || inTags;
+    });
+    renderArticles(filteredArticles);
 });
+
+// ============================================================
+// 8. ДОБАВЛЕНИЕ НОВОЙ СТАТЬИ
+// ============================================================
+addForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    const titleValue = postTitleInput.value.trim();
+    const textValue = postTextInput.value.trim();
+    const tagsValue = postTagsInput.value.trim() || '#выпечка';
+    
+    if (titleValue.length < 5 || textValue.length < 10) {
+        alert('Пожалуйста, заполните заголовок (от 5 симв.) и текст (от 10 симв.)!');
+        return;
+    }
+    const today = new Date();
+    const formattedDate = today.toLocaleDateString('ru-RU', {
+        day: 'numeric', month: 'long', year: 'numeric'
+    });
+    const isoDate = today.toISOString().split('T')[0];
+    
+    const articleData = {
+        title: titleValue,
+        date: formattedDate,
+        isoDate: isoDate,
+        text: textValue,
+        tags: tagsValue
+    };
+    
+    try {
+        const response = await fetch('/api/posts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(articleData)
+        });
+        if (response.ok) {
+            const createdArticle = await response.json();
+            allArticles.unshift(createdArticle);
+            renderArticles(allArticles);
+            addForm.reset();
+        } else {
+            alert('Ошибка при сохранении статьи на сервере.');
+        }
+    } catch (error) {
+        console.error('Сетевая ошибка:', error);
+    }
+});
+
