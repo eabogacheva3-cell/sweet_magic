@@ -3,7 +3,7 @@ const sqlite3 = require('sqlite3').verbose();
 const app = express();
 const PORT = 3000;
 
-app.use(express.static('public'));
+app.use(express.static('.'));
 app.use(express.json());
 
 const db = new sqlite3.Database('./blog.db', (err) => {
