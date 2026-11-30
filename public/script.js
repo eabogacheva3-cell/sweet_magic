@@ -21,7 +21,6 @@ const postTitleInput = document.getElementById('postTitle');
 const postTextInput = document.getElementById('postText');
 const postTagsInput = document.getElementById('postTags');
 
-// Встроенные статьи (они появятся сразу, как только откроется сайт)
 const defaultArticles = [
     {
         id: 2,
@@ -47,7 +46,6 @@ const defaultArticles = [
     }
 ];
 
-// Загружаем статьи (из памяти браузера или базовые)
 let allArticles = JSON.parse(localStorage.getItem('myBlogArticles')) || defaultArticles;
 
 function saveToLocalStorage() {
@@ -55,7 +53,7 @@ function saveToLocalStorage() {
 }
 
 // ============================================================
-// 3. ОТРИСОВКА СТАТЕЙ
+// 3. ОТРИСОВКА
 // ============================================================
 function renderArticles(articlesArray) {
     postsContainer.innerHTML = '';
@@ -196,5 +194,4 @@ addForm.addEventListener('submit', function (event) {
     alert('Статья успешно добавлена!');
 });
 
-// Первоначальный запуск
 renderArticles(allArticles);
